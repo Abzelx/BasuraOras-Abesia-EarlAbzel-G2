@@ -1,3 +1,4 @@
+{# help_text comes from our own models/validators (never from user input), so |safe here is intentional: password help is an HTML list. #}
 <div class="field">
   <label for="{{ field.id_for_label }}">{{ field.label }}</label>
   {{ field }}

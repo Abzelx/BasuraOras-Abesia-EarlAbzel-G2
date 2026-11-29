@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
 from django.db import transaction
 from django.shortcuts import redirect, render
 
@@ -44,6 +44,15 @@ class LoginPageView(LoginView):
     def form_invalid(self, form):
         messages.error(self.request, "Invalid username/email or password. Please try again.")
         return super().form_invalid(form)
+
+
+class LogoutPageView(LogoutView):
+    """Django's LogoutView only accepts POST. We add a confirmation message."""
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.success(request, "You have been logged out.")
+        return response
 
 
 @login_required
