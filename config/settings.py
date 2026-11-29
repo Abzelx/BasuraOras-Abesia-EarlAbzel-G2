@@ -27,7 +27,9 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("SECRET_KEY is not set. Copy .env.example to .env and fill it in.")
 
-DEBUG = env_bool("DEBUG", False)
+DEBUG = env_bool("DEBUG", False)  # controlled from .env; defaults to False (safe) if the variable is missing
+if not DEBUG and SECRET_KEY in ("change-me", "changeme"):
+    raise ImproperlyConfigured("SECRET_KEY is still the placeholder. Generate a real one before turning DEBUG off.")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 
 # ---------------------------------------------------------------- Apps
@@ -102,6 +104,29 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGIN_URL = "accounts:login"  # where @login_required sends logged-out users
 LOGIN_REDIRECT_URL = "accounts:dashboard"  # where users go after logging in
 LOGOUT_REDIRECT_URL = "accounts:login"
+
+# ---------------------------------------------------------------- Security hardening
+X_FRAME_OPTIONS = "DENY"  # nobody can embed the site in a frame (clickjacking)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SESSION_COOKIE_HTTPONLY = True  # JavaScript cannot read the session cookie
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # sessions last 7 days (SDD BR-07)
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+
+if env_bool("USE_HTTPS", False):  # turn on in .env when the site is served over HTTPS
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+
+# Log server errors (500s) to the console instead of showing them to users.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
+}
 
 # ---------------------------------------------------------------- Internationalization
 LANGUAGE_CODE = "en-us"

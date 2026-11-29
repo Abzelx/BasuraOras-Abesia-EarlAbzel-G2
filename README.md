@@ -20,9 +20,9 @@ Data lives in three tables: `locations_street` → `pickups_collectionschedule` 
 ```bash
 python -m venv venv
 venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt            # includes Pillow for profile photos
 copy .env.example .env           # macOS/Linux: cp .env.example .env  -> fill in SECRET_KEY and DATABASE_URL (Supabase)
-python manage.py makemigrations locations accounts pickups
+python manage.py makemigrations locations accounts pickups   # only needed if migration files are missing
 python manage.py migrate
 python manage.py seed_locations  # sample barangay + streets
 python manage.py createsuperuser
@@ -30,11 +30,31 @@ python manage.py runserver
 ```
 Then in `/admin/` create a **staff** user (role = Staff, barangay = the sample barangay) and run `python manage.py seed_schedules` for sample collection days. Open http://127.0.0.1:8000/
 
-## Tests
+## Running the tests
+All tests (Standard Features + core feature + hardening):
 ```bash
 python manage.py test
 ```
-(The database user needs permission to create a test database.)
+Only the core feature (Missed Collection Reporting and schedules):
+```bash
+python manage.py test pickups
+```
+Only the account features:
+```bash
+python manage.py test accounts
+```
+Add `-v 2` to see each test name. Django creates a temporary test database, runs everything, and deletes it afterwards, so the database user needs permission to create databases. Tests that use dates freeze "today" to Monday 16 Nov 2026, so they pass on any day.
+
+Test files: `accounts/tests/`, `pickups/tests/` (`test_schedule.py`, `test_reports.py`, `test_review.py`, `test_dashboards.py`, `test_hardening.py`).
+
+## Hardening (Project Development 3)
+- Custom 404, 403, 500, 400 and CSRF-failure pages (`templates/`); `DEBUG` comes from `.env` and defaults to off.
+- Every core view checks login and role inside the view; records are looked up with `get_object_or_404` filtered by owner or barangay, so changing an ID in the URL cannot open someone else's record.
+- Updates and deletes only happen on POST with a CSRF token; deleting a schedule shows a confirmation page first.
+- Multi-step saves use `transaction.atomic()`; report submission and status changes lock the row to prevent double submits and clashing updates.
+- Lists are paginated (10 per page) and use `select_related`.
+- Profile photos: JPG, PNG or WebP up to 2 MB, stored in `media/`. For a real deployment use persistent storage (for example Supabase Storage); local disk is wiped on many hosts.
+- `.env` settings: `SECRET_KEY`, `DEBUG`, `DATABASE_URL`, `ALLOWED_HOSTS`, `USE_HTTPS`, `CSRF_TRUSTED_ORIGINS`.
 
 ## Git workflow
 `main` (stable) ← `develop` (integration) ← `feature/*`. See `docs/PD2_GUIDE.md`.

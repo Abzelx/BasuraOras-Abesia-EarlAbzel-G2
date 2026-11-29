@@ -13,11 +13,11 @@
   </select>
 </form>
 <div class="card">
-  {% if reports %}
+  {% if page_obj %}
   <table>
     <thead><tr><th>#</th><th>Street</th><th>Collection date</th><th>Status</th><th>Filed</th></tr></thead>
     <tbody>
-    {% for r in reports %}
+    {% for r in page_obj %}
       <tr>
         <td><a href="{% url 'pickups:report_detail' r.pk %}">#{{ r.pk }}</a></td>
         <td>{{ r.schedule.street.name }}</td>
@@ -28,6 +28,7 @@
     {% endfor %}
     </tbody>
   </table>
+  {% include "pickups/_pagination.html" %}
   {% else %}
     <p class="muted">You haven't filed any reports{% if status %} with that status{% endif %}.</p>
   {% endif %}
