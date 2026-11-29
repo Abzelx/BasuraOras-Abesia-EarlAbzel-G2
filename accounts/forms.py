@@ -1,10 +1,13 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
+from django.core.files.uploadedfile import UploadedFile
 
 from locations.models import Street
 
 User = get_user_model()
+
+MAX_PHOTO_BYTES = 2 * 1024 * 1024  # 2 MB
 
 
 def _email_taken(email, exclude_pk=None):
@@ -57,10 +60,12 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "email", "phone_number", "street", "house_details", "position_title")
+        fields = ("photo", "first_name", "last_name", "email", "phone_number", "street", "house_details", "position_title")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._old_photo = self.instance.photo.name if self.instance.pk and self.instance.photo else ""
+        self.fields["photo"].help_text = "JPG, PNG or WebP, up to 2 MB."
         for name in ("first_name", "last_name", "email"):
             self.fields[name].required = True
         if self.instance.role == User.Role.RESIDENT:
@@ -75,3 +80,18 @@ class ProfileForm(forms.ModelForm):
         if _email_taken(email, exclude_pk=self.instance.pk):
             raise forms.ValidationError("An account with this email already exists.")
         return email
+
+    def clean_photo(self):
+        """Server-side check: Django already verified it is a real JPG/PNG/WebP image; here we limit the size."""
+        photo = self.cleaned_data.get("photo")
+        if isinstance(photo, UploadedFile) and photo.size > MAX_PHOTO_BYTES:
+            raise forms.ValidationError("The photo must be 2 MB or smaller.")
+        return photo
+
+    def save(self, commit=True):
+        user = super().save(commit=commit)
+        # Remove the previous file from disk when the photo was replaced or cleared.
+        new_name = user.photo.name if user.photo else ""
+        if commit and self._old_photo and self._old_photo != new_name:
+            user.photo.storage.delete(self._old_photo)
+        return user
