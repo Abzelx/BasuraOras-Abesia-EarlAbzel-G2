@@ -7,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 from accounts.decorators import role_required
 from accounts.models import User
 
+from . import utils
 from .forms_schedule import ScheduleForm
 from .models import CollectionSchedule
 
@@ -20,7 +21,8 @@ def _own_schedules(staff_user):
 
 @role_required(STAFF)
 def schedule_list(request):
-    return render(request, "pickups/schedule_list.html", {"schedules": _own_schedules(request.user)})
+    page_obj = utils.paginate(request, _own_schedules(request.user))
+    return render(request, "pickups/schedule_list.html", {"page_obj": page_obj})
 
 
 @role_required(STAFF)
