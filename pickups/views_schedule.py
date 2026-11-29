@@ -1,7 +1,8 @@
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import role_required
 from accounts.models import User
@@ -54,11 +55,19 @@ def schedule_edit(request, pk):
 
 
 @role_required(STAFF)
-@require_POST
+@require_http_methods(["GET", "POST"])
 def schedule_delete(request, pk):
     schedule = get_object_or_404(_own_schedules(request.user), pk=pk)
+
+    if request.method != "POST":
+        # GET only shows the "are you sure?" page. Nothing is changed until the form below is POSTed.
+        return render(request, "pickups/schedule_confirm_delete.html", {
+            "schedule": schedule, "report_count": schedule.missed_reports.count(),
+        })
+
     try:
-        schedule.delete()
+        with transaction.atomic():
+            schedule.delete()
         messages.success(request, "Schedule deleted.")
     except ProtectedError:
         # BR-11: entries that already have reports can't be deleted, only deactivated.

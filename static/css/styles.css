@@ -54,3 +54,8 @@ hr { border:0; border-top:1px solid #e6ebe6; margin:1rem 0; }
 .pagination { display:flex; justify-content:center; align-items:center; gap:1rem; margin-top:1rem; }
 .pagination a { color:var(--green-dark); font-weight:600; text-decoration:none; }
 .pagination a:hover { text-decoration:underline; }
+
+/* ---- PD3: delete confirmation ---- */
+.actions a.danger { color:var(--red); }
+.btn-danger { background:var(--red); }
+.btn-danger:hover { background:#8c1d18; }
