@@ -1,5 +1,5 @@
 from django.contrib.auth.models import AbstractUser
-from django.core.validators import RegexValidator
+from django.core.validators import FileExtensionValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
@@ -20,6 +20,10 @@ class User(AbstractUser):
     email = models.EmailField("email address", blank=False)
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.RESIDENT)
     phone_number = models.CharField(max_length=13, blank=True, validators=[phone_validator])
+    photo = models.ImageField(
+        "profile photo", upload_to="profile_photos/", blank=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"])],
+    )
 
     # Resident-only fields
     street = models.ForeignKey(
