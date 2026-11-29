@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from accounts.decorators import role_required
 from accounts.models import User
 
+from . import utils
 from .forms_reports import MissedReportForm, ReportEditForm
 from .models import MissedReport
 
@@ -17,8 +18,9 @@ def report_list(request):
     status = request.GET.get("status", "")
     if status in MissedReport.Status.values:
         reports = reports.filter(status=status)
+    page_obj = utils.paginate(request, reports.order_by("-reported_at", "-id"))
     return render(request, "pickups/report_list.html", {
-        "reports": reports, "status": status, "statuses": MissedReport.Status.choices,
+        "page_obj": page_obj, "status": status, "statuses": MissedReport.Status.choices,
     })
 
 
