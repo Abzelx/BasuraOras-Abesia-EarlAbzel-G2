@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import role_required
@@ -25,12 +26,20 @@ def report_list(request):
 def report_create(request):
     if request.method == "POST":
         form = MissedReportForm(request.POST, user=request.user)
-        if form.is_valid():
-            report = form.save(commit=False)
-            report.user = request.user  # the record belongs to whoever is logged in
-            report.save()
-            messages.success(request, "Your missed-collection report was submitted. Barangay staff will review it.")
-            return redirect("pickups:report_detail", pk=report.pk)
+        try:
+            with transaction.atomic():
+                # Lock this resident's row so two quick submissions (double click, two tabs) are handled one
+                # after the other. The duplicate and 3-per-day checks inside is_valid() then see the first save.
+                User.objects.select_for_update().get(pk=request.user.pk)
+                if form.is_valid():
+                    report = form.save(commit=False)
+                    report.user = request.user  # the record belongs to whoever is logged in
+                    report.save()
+                    messages.success(request, "Your missed-collection report was submitted. Barangay staff will review it.")
+                    return redirect("pickups:report_detail", pk=report.pk)  # redirect after POST: refresh can't re-submit
+        except IntegrityError:
+            # Last line of defence: the database UNIQUE constraint caught a duplicate.
+            form.add_error(None, "You already reported this collection.")
         messages.error(request, "Please fix the errors below.")
     else:
         form = MissedReportForm(user=request.user)

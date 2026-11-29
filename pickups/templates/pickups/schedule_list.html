@@ -19,10 +19,7 @@
         <td>{% if s.is_active %}<span class="badge status-resolved">Active</span>{% else %}<span class="badge status-dismissed">Inactive</span>{% endif %}</td>
         <td class="actions">
           <a href="{% url 'pickups:schedule_edit' s.pk %}">Edit</a>
-          <form method="post" action="{% url 'pickups:schedule_delete' s.pk %}" class="inline"
-                onsubmit="return confirm('Delete this schedule entry?');">
-            {% csrf_token %}<button type="submit" class="link danger">Delete</button>
-          </form>
+          <a class="danger" href="{% url 'pickups:schedule_delete' s.pk %}">Delete</a>
         </td>
       </tr>
     {% endfor %}

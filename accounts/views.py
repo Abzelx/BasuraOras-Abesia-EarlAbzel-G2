@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
+from django.db import transaction
 from django.shortcuts import redirect, render
 
 from pickups import utils as pickup_utils
@@ -20,7 +21,8 @@ def register(request):
     if request.method == "POST":
         form = RegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
             login(request, user, backend="accounts.backends.EmailOrUsernameBackend")
             messages.success(request, f"Welcome, {user.display_name}! Your account has been created.")
             return redirect("accounts:dashboard")
@@ -42,6 +44,15 @@ class LoginPageView(LoginView):
     def form_invalid(self, form):
         messages.error(self.request, "Invalid username/email or password. Please try again.")
         return super().form_invalid(form)
+
+
+class LogoutPageView(LogoutView):
+    """Django's LogoutView only accepts POST. We add a confirmation message."""
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.success(request, "You have been logged out.")
+        return response
 
 
 @login_required
@@ -88,7 +99,8 @@ def profile_edit(request):
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, "Your profile has been updated.")
             return redirect("accounts:profile")
         messages.error(request, "Please fix the errors below.")
