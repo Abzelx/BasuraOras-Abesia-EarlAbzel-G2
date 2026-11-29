@@ -80,8 +80,18 @@ class ScheduleCrudTests(PickupTestCase):
         self.assertFalse(self.sunday.is_active)
         self.assertContains(response, "deactivated instead of deleted")
 
-    def test_delete_requires_post(self):
-        self.assertEqual(self.client.get(reverse("pickups:schedule_delete", args=[self.monday.pk])).status_code, 405)
+    def test_delete_get_shows_confirmation_and_changes_nothing(self):
+        response = self.client.get(reverse("pickups:schedule_delete", args=[self.monday.pk]))
+        self.assertContains(response, "Delete this schedule?")
+        self.assertTrue(CollectionSchedule.objects.filter(pk=self.monday.pk).exists())
+
+    def test_delete_rejects_other_http_methods(self):
+        self.assertEqual(self.client.put(reverse("pickups:schedule_delete", args=[self.monday.pk])).status_code, 405)
+
+    def test_cannot_delete_other_barangays_schedule(self):
+        response = self.client.post(reverse("pickups:schedule_delete", args=[self.sched_b.pk]))
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(CollectionSchedule.objects.filter(pk=self.sched_b.pk).exists())
 
     def test_db_rejects_bad_day_number(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
