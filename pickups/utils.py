@@ -1,6 +1,9 @@
 from datetime import timedelta
 
+from django.core.paginator import Paginator
 from django.utils import timezone
+
+PAGE_SIZE = 10
 
 
 def now_local():
@@ -17,3 +20,9 @@ def next_collection(schedules, today):
         if best is None or when < best[0]:
             best = (when, schedule)
     return best
+
+
+def paginate(request, queryset, per_page=PAGE_SIZE):
+    """One page of `queryset`, chosen by ?page=N.
+    get_page() never crashes: ?page=abc gives page 1 and ?page=999 gives the last page."""
+    return Paginator(queryset, per_page).get_page(request.GET.get("page"))

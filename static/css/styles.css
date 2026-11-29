@@ -49,3 +49,8 @@ hr { border:0; border-top:1px solid #e6ebe6; margin:1rem 0; }
 .avatar { width:96px; height:96px; border-radius:50%; object-fit:cover; display:block; margin:.25rem 0 1rem; border:2px solid #e6ebe6; }
 .avatar.placeholder { display:flex; align-items:center; justify-content:center; background:#e3f4e5; color:var(--green-dark); font-size:2.2rem; font-weight:700; }
 .field input[type="checkbox"] { width:auto; }
+
+/* ---- PD3: pagination ---- */
+.pagination { display:flex; justify-content:center; align-items:center; gap:1rem; margin-top:1rem; }
+.pagination a { color:var(--green-dark); font-weight:600; text-decoration:none; }
+.pagination a:hover { text-decoration:underline; }
