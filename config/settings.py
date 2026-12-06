@@ -31,6 +31,10 @@ DEBUG = env_bool("DEBUG", False)  # controlled from .env; defaults to False (saf
 if not DEBUG and SECRET_KEY in ("change-me", "changeme"):
     raise ImproperlyConfigured("SECRET_KEY is still the placeholder. Generate a real one before turning DEBUG off.")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+# Render sets RENDER_EXTERNAL_HOSTNAME (for example basuraoras.onrender.com) on every deploy.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 # ---------------------------------------------------------------- Apps
 INSTALLED_APPS = [
@@ -48,6 +52,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # serves CSS/JS in production (must be right after SecurityMiddleware)
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -113,8 +118,13 @@ SESSION_COOKIE_HTTPONLY = True  # JavaScript cannot read the session cookie
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # sessions last 7 days (SDD BR-07)
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+if RENDER_EXTERNAL_HOSTNAME and f"https://{RENDER_EXTERNAL_HOSTNAME}" not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
 
 if env_bool("USE_HTTPS", False):  # turn on in .env when the site is served over HTTPS
+    # The host's load balancer handles HTTPS and forwards plain HTTP to Django with this header.
+    # Without this line, SECURE_SSL_REDIRECT would redirect forever.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -137,7 +147,12 @@ USE_TZ = True
 # ---------------------------------------------------------------- Static files
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = BASE_DIR / "staticfiles"  # `collectstatic` copies all static files here; WhiteNoise serves them
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},  # uploaded photos
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},  # gzip/brotli static files
+}
 
 # Uploaded files (profile photos). Stored on the server's disk; see README for the production note.
 MEDIA_URL = "/media/"
