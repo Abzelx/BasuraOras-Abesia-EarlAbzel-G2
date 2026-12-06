@@ -58,3 +58,25 @@ Test files: `accounts/tests/`, `pickups/tests/` (`test_schedule.py`, `test_repor
 
 ## Git workflow
 `main` (stable) ← `develop` (integration) ← `feature/*`. See `docs/PD2_GUIDE.md`.
+
+## Deployment
+**Live site:** https://basuraoras-earl.onrender.com
+(Free hosting sleeps when unused; the first load can take up to a minute.)
+
+### Test accounts (test passwords only)
+| Role | Username | Password |
+|---|---|---|
+| Admin (/admin/) | Admin | admin123 |
+| Barangay Staff | staff_test | tester123 |
+| Resident | resident_test | tester123 |
+
+### Deployment steps I followed
+1. Added gunicorn and WhiteNoise to requirements.txt and configured production settings (DEBUG from environment, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, WhiteNoise, HTTPS proxy header).
+2. Added build.sh (pip install, collectstatic, migrate).
+3. Created a Supabase PostgreSQL database and used its session-pooler URL as DATABASE_URL.
+4. Created a Render Web Service from the main branch: build command `bash build.sh`, start command `gunicorn config.wsgi:application`, free instance.
+5. Set environment variables on Render: PYTHON_VERSION, SECRET_KEY, DEBUG=False, DATABASE_URL, USE_HTTPS=True, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS.
+6. Created test accounts and sample data, then tested in a private window.
+
+### Known limitation
+Uploaded profile photos are stored on the server's disk, which free hosting wipes on redeploy.
