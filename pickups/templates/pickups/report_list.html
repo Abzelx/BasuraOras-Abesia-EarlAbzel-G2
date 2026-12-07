@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}My Reports · BasuraOras{% endblock %}
 {% block content %}
-<div class="head-row">
-  <h1>My missed-collection reports</h1>
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Missed Collections</span>
+    <h1>My missed-collection reports</h1>
+  </div>
   <a class="btn" href="{% url 'pickups:report_create' %}">+ New report</a>
 </div>
+
 <form method="get" class="filter">
   <label for="status">Status</label>
   <select name="status" id="status" onchange="this.form.submit()">
@@ -12,25 +16,33 @@
     {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
 </form>
+
 <div class="card">
   {% if page_obj %}
-  <table>
-    <thead><tr><th>#</th><th>Street</th><th>Collection date</th><th>Status</th><th>Filed</th></tr></thead>
-    <tbody>
-    {% for r in page_obj %}
-      <tr>
-        <td><a href="{% url 'pickups:report_detail' r.pk %}">#{{ r.pk }}</a></td>
-        <td>{{ r.schedule.street.name }}</td>
-        <td>{{ r.collection_date|date:"M d, Y" }}</td>
-        <td><span class="badge status-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
-        <td>{{ r.reported_at|date:"M d, Y h:i A" }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Street</th><th>Collection date</th><th>Status</th><th>Filed</th></tr></thead>
+      <tbody>
+      {% for r in page_obj %}
+        <tr>
+          <td><a href="{% url 'pickups:report_detail' r.pk %}">#{{ r.pk }}</a></td>
+          <td><strong>{{ r.schedule.street.name }}</strong></td>
+          <td>{{ r.collection_date|date:"M d, Y" }}</td>
+          <td><span class="badge status-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+          <td class="muted">{{ r.reported_at|date:"M d, Y h:i A" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
   {% include "pickups/_pagination.html" %}
   {% else %}
-    <p class="muted">You haven't filed any reports{% if status %} with that status{% endif %}.</p>
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      </div>
+      <p class="muted">You haven't filed any reports{% if status %} with that status{% endif %}.</p>
+    </div>
   {% endif %}
 </div>
 {% endblock %}

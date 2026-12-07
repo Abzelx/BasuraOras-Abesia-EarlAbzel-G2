@@ -1,33 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Collection Schedules · BasuraOras{% endblock %}
 {% block content %}
-<div class="head-row">
-  <h1>Collection schedules</h1>
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Barangay Operations</span>
+    <h1>Collection schedules</h1>
+    <p class="page-subtitle">{{ user.barangay.name }} · you can manage streets in your own barangay only.</p>
+  </div>
   <a class="btn" href="{% url 'pickups:schedule_create' %}">+ Add schedule</a>
 </div>
-<p class="muted">{{ user.barangay.name }} · you can manage streets in your own barangay only.</p>
+
 <div class="card">
   {% if page_obj %}
-  <table>
-    <thead><tr><th>Street / purok</th><th>Day</th><th>Time</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for s in page_obj %}
-      <tr>
-        <td>{{ s.street.name }}{% if s.street.purok %} <span class="muted">· {{ s.street.purok }}</span>{% endif %}</td>
-        <td>{{ s.get_day_of_week_display }}</td>
-        <td>{{ s.start_time|time:"h:i A" }} – {{ s.end_time|time:"h:i A" }}</td>
-        <td>{% if s.is_active %}<span class="badge status-resolved">Active</span>{% else %}<span class="badge status-dismissed">Inactive</span>{% endif %}</td>
-        <td class="actions">
-          <a href="{% url 'pickups:schedule_edit' s.pk %}">Edit</a>
-          <a class="danger" href="{% url 'pickups:schedule_delete' s.pk %}">Delete</a>
-        </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Street / purok</th><th>Day</th><th>Time</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for s in page_obj %}
+        <tr>
+          <td><strong>{{ s.street.name }}</strong>{% if s.street.purok %} <span class="muted">· {{ s.street.purok }}</span>{% endif %}</td>
+          <td>{{ s.get_day_of_week_display }}</td>
+          <td>{{ s.start_time|time:"h:i A" }} – {{ s.end_time|time:"h:i A" }}</td>
+          <td>{% if s.is_active %}<span class="badge status-resolved">Active</span>{% else %}<span class="badge status-dismissed">Inactive</span>{% endif %}</td>
+          <td class="actions">
+            <a href="{% url 'pickups:schedule_edit' s.pk %}">Edit</a>
+            <a class="danger" href="{% url 'pickups:schedule_delete' s.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
   {% include "pickups/_pagination.html" %}
   {% else %}
-    <p class="muted">No schedules yet. Add the first one.</p>
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      </div>
+      <p class="muted">No schedules yet. Add the first one.</p>
+    </div>
   {% endif %}
 </div>
 {% endblock %}

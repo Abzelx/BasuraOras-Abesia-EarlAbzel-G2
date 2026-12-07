@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 {% block title %}My Profile · BasuraOras{% endblock %}
 {% block content %}
-<div class="card narrow">
-  <h1>My profile</h1>
-  {% if profile_user.photo %}
-    <img class="avatar" src="{{ profile_user.photo.url }}" alt="Profile photo of {{ profile_user.display_name }}">
-  {% else %}
-    <div class="avatar placeholder" aria-hidden="true">{{ profile_user.display_name|slice:":1"|upper }}</div>
-  {% endif %}
+<div class="card narrow card-accent">
+  <div class="profile-banner">
+    {% if profile_user.photo %}
+      <img class="avatar" src="{{ profile_user.photo.url }}" alt="Profile photo of {{ profile_user.display_name }}">
+    {% else %}
+      <div class="avatar placeholder" aria-hidden="true">{{ profile_user.display_name|slice:":1"|upper }}</div>
+    {% endif %}
+    <div class="profile-identity">
+      <h1>My profile</h1>
+      <span class="badge status-resolved">{{ profile_user.get_role_display }}</span>
+    </div>
+  </div>
   <dl>
     <dt>Username</dt><dd>{{ profile_user.username }}</dd>
     <dt>Name</dt><dd>{{ profile_user.get_full_name|default:"—" }}</dd>
@@ -22,6 +27,9 @@
       <dt>Position</dt><dd>{{ profile_user.position_title|default:"—" }}</dd>
     {% endif %}
   </dl>
-  <a class="btn" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+  <div class="form-actions">
+    <a class="btn" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+    <a class="btn btn-secondary" href="{% url 'accounts:dashboard' %}">Back to dashboard</a>
+  </div>
 </div>
 {% endblock %}
