@@ -1,15 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Resident Dashboard · BasuraOras{% endblock %}
 {% block content %}
-<h1>Hello, {{ user.display_name }}</h1>
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Resident Portal</span>
+    <h1>Hello, {{ user.display_name }}</h1>
+    <p class="page-subtitle">{{ user.street.name }}{% if user.street.purok %} · {{ user.street.purok }}{% endif %} · {{ user.street.barangay.name }}</p>
+  </div>
+  <a class="btn" href="{% url 'pickups:report_create' %}">Report a missed collection</a>
+</div>
+
 <div class="grid">
   <section class="card">
-    <h2>Your area</h2>
-    <p><strong>{{ user.street.name }}</strong>{% if user.street.purok %} · {{ user.street.purok }}{% endif %}</p>
-    <p class="muted">{{ user.street.barangay.name }}</p>
+    <div class="card-header">
+      <h2>Your area</h2>
+      <span class="card-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      </span>
+    </div>
+    <p class="big">{{ user.street.name }}</p>
+    <p class="muted">{% if user.street.purok %}{{ user.street.purok }} · {% endif %}{{ user.street.barangay.name }}</p>
   </section>
-  <section class="card">
-    <h2>Next collection</h2>
+
+  <section class="card card-accent">
+    <div class="card-header">
+      <h2>Next collection</h2>
+      <span class="card-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      </span>
+    </div>
     {% if upcoming %}
       <p class="big">{{ upcoming.0|date:"l, M d" }}</p>
       <p class="muted">{{ upcoming.1.start_time|time:"h:i A" }} – {{ upcoming.1.end_time|time:"h:i A" }}</p>
@@ -17,17 +36,31 @@
       <p class="muted">No schedule has been posted for your street yet.</p>
     {% endif %}
   </section>
+
   <section class="card">
-    <h2>Advisories</h2>
+    <div class="card-header">
+      <h2>Advisories</h2>
+      <span class="card-icon muted-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      </span>
+    </div>
     <p class="muted">No advisories yet.</p>
   </section>
 </div>
 
 {% if schedules %}
 <section class="card">
-  <h2>Collection days for your street</h2>
-  <ul>
-    {% for s in schedules %}<li>{{ s.get_day_of_week_display }} · {{ s.start_time|time:"h:i A" }} – {{ s.end_time|time:"h:i A" }}</li>{% endfor %}
+  <div class="head-row">
+    <h2>Collection days for your street</h2>
+    <span class="badge badge-muted">{{ schedules|length }} scheduled day{{ schedules|length|pluralize }}</span>
+  </div>
+  <ul class="schedule-pills">
+    {% for s in schedules %}
+      <li class="schedule-pill">
+        <span class="schedule-day">{{ s.get_day_of_week_display }}</span>
+        <span class="schedule-time">{{ s.start_time|time:"h:i A" }} – {{ s.end_time|time:"h:i A" }}</span>
+      </li>
+    {% endfor %}
   </ul>
 </section>
 {% endif %}
@@ -35,18 +68,24 @@
 <section class="card">
   <div class="head-row">
     <h2>Recent reports</h2>
-    <a class="btn" href="{% url 'pickups:report_create' %}">Report a missed collection</a>
+    <a class="btn btn-secondary" href="{% url 'pickups:report_list' %}">See all my reports</a>
   </div>
   {% if recent_reports %}
-    <ul>
+    <ul class="recent-list">
       {% for r in recent_reports %}
-        <li><a href="{% url 'pickups:report_detail' r.pk %}">#{{ r.pk }}</a> · {{ r.collection_date|date:"M d" }}
-          <span class="badge status-{{ r.status|lower }}">{{ r.get_status_display }}</span></li>
+        <li>
+          <span class="recent-list-meta">
+            <a href="{% url 'pickups:report_detail' r.pk %}"><strong>#{{ r.pk }}</strong></a>
+            <span class="muted">· {{ r.collection_date|date:"M d" }}</span>
+          </span>
+          <span class="badge status-{{ r.status|lower }}">{{ r.get_status_display }}</span>
+        </li>
       {% endfor %}
     </ul>
-    <a href="{% url 'pickups:report_list' %}">See all my reports</a>
   {% else %}
-    <p class="muted">You haven't reported anything.</p>
+    <div class="empty-state">
+      <p class="muted">You haven't reported anything.</p>
+    </div>
   {% endif %}
 </section>
 <p><a href="{% url 'accounts:profile' %}">View my profile</a></p>

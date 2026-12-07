@@ -2,17 +2,22 @@
 {% block title %}Delete schedule · BasuraOras{% endblock %}
 {% block content %}
 <div class="card narrow">
+  <span class="eyebrow" style="color:var(--red);">Confirm Action</span>
   <h1>Delete this schedule?</h1>
-  <p><strong>{{ schedule }}</strong></p>
+  <div class="callout-box" style="border-left-color: var(--red); margin: 0.75rem 0 1rem;">
+    <strong>{{ schedule }}</strong>
+  </div>
   {% if report_count %}
-    <p class="error">This entry has {{ report_count }} report{{ report_count|pluralize }} attached. It can't be deleted, so it will be <strong>deactivated</strong> and hidden from residents instead.</p>
+    <p class="callout-warning">This entry has {{ report_count }} report{{ report_count|pluralize }} attached. It can't be deleted, so it will be <strong>deactivated</strong> and hidden from residents instead.</p>
   {% else %}
     <p class="muted">This cannot be undone.</p>
   {% endif %}
   <form method="post">
     {% csrf_token %}
-    <button type="submit" class="btn btn-danger">{% if report_count %}Deactivate{% else %}Yes, delete{% endif %}</button>
-    <a href="{% url 'pickups:schedule_list' %}">Cancel</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">{% if report_count %}Deactivate{% else %}Yes, delete{% endif %}</button>
+      <a class="btn btn-secondary" href="{% url 'pickups:schedule_list' %}">Cancel</a>
+    </div>
   </form>
 </div>
 {% endblock %}

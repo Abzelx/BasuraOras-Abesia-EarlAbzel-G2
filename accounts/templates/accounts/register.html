@@ -1,15 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Register · BasuraOras{% endblock %}
 {% block content %}
-<div class="card narrow">
-  <h1>Create your account</h1>
-  <p class="muted">For residents. Barangay staff accounts are created by the barangay administrator.</p>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
-    {% for field in form %}{% include "accounts/_field.html" %}{% endfor %}
-    <button type="submit" class="btn">Register</button>
-  </form>
-  <p class="muted">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+<div class="auth-wrap">
+  <div class="card narrow card-accent">
+    <div class="auth-header">
+      <div class="auth-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+      </div>
+      <h1>Create your account</h1>
+      <p class="muted">For residents. Barangay staff accounts are created by the barangay administrator.</p>
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+      {% for field in form %}{% include "accounts/_field.html" %}{% endfor %}
+      <button type="submit" class="btn btn-block">Register</button>
+    </form>
+    <p class="muted auth-footer">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
 </div>
 {% endblock %}
